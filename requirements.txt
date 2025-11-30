@@ -1,0 +1,50 @@
+# ======================================
+# 🧠 Framework principal
+# ======================================
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# ======================================
+# 💾 Banco de dados
+# ======================================
+SQLAlchemy==2.0.35
+psycopg2-binary==2.9.9
+
+# ======================================
+# 🧩 Utilidades e validações
+# ======================================
+pydantic[email]==2.9.2
+python-dotenv==1.0.1
+jinja2==3.1.4
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+
+# ======================================
+# 📸 Visão computacional
+# ======================================
+opencv-python==4.10.0.84
+pillow==10.4.0
+numpy==1.26.4
+ultralytics==8.3.0  # YOLO base models (PyTorch)
+torch==2.4.1        # Necessário para TorchScript fallback
+dill
+onnxruntime-openvino
+openvino
+onnxruntime-directml
+onnxruntime
+# ======================================
+# ⚙️ Backends de inferência opcionais
+# (instalam apenas se compatíveis com o hardware)
+# ======================================
+# ======================================
+# 🌐 Comunicação assíncrona
+# ======================================
+websockets==12.0              # Suporte a WebSocket nativo (FastAPI)
+aiofiles==24.1.0              # Manipulação assíncrona de arquivos/imagens
+asyncio==3.4.3    
+python-vlc            # Garantir compatibilidade em servidores
+
+# ======================================
+# 🧪 Testes e ferramentas
+# ======================================
+pytest==8.3.3

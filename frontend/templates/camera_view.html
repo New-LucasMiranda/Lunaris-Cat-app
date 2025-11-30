@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Lunaris Vision - Stream de Vídeo</title>
+  <style>
+    body {
+      background: #0e0e1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      font-family: sans-serif;
+      flex-direction: column;
+    }
+    img {
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(150, 80, 255, 0.5);
+      max-width: 1200px;
+      width: 100%;
+      height: auto;
+    }
+    #detections {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #ccc;
+      text-align: center;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    #logs {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #ff80ff;
+      max-height: 150px;
+      overflow-y: auto;
+      text-align: left;
+      width: 80%;
+      word-wrap: break-word;
+      border-top: 1px solid #555;
+      padding-top: 5px;
+    }
+    .nav {
+      margin-bottom: 15px;
+    }
+    .nav a {
+      color: #ff80ff;
+      margin-right: 10px;
+      text-decoration: underline;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>🌙 Lunaris Vision - Stream Local</h2>
+
+  <!-- Navegação -->
+  <div class="nav">
+    <a href="/report">📊 Relatório de Pets</a>
+    <a href="/camera_view">🎥 Stream</a>
+  </div>
+
+  <img id="video-frame" src="" alt="video">
+  <div id="detections">Aguardando detecções...</div>
+  <div id="logs">Logs de ações aparecerão aqui...</div>
+
+  <script>
+    const wsUrl = `ws://${window.location.host}/ws/video`;
+    console.log("Conectando a:", wsUrl);
+
+    const ws = new WebSocket(wsUrl);
+    ws.binaryType = "arraybuffer";
+
+    const img = document.getElementById("video-frame");
+    const detDiv = document.getElementById("detections");
+    const logDiv = document.getElementById("logs");
+
+    ws.onopen = () => console.log("✅ WebSocket conectado!");
+    ws.onerror = (e) => console.error("❌ Erro WebSocket:", e);
+    ws.onclose = () => console.warn("⚠️ WebSocket desconectado.");
+
+    ws.onmessage = (event) => {
+      // Recebendo frame de vídeo
+      if (event.data instanceof ArrayBuffer) {
+        const blob = new Blob([event.data], { type: "image/jpeg" });
+        const url = URL.createObjectURL(blob);
+        img.src = url;
+        img.onload = () => URL.revokeObjectURL(url);
+        return;
+      }
+
+      // Recebendo JSON (detecções ou logs)
+      if (typeof event.data === "string") {
+        try {
+          const data = JSON.parse(event.data);
+
+          // ------------------ DETECÇÕES ------------------
+          if (Array.isArray(data.detections)) {
+            detDiv.innerText = data.detections.length === 0
+              ? "Nenhuma detecção."
+              : data.detections
+                  .map(d => `${d.final_label || d.label} (${(d.confidence*100).toFixed(1)}%)`)
+                  .join(" | ");
+          }
+
+          // ------------------ LOGS DE AÇÃO ------------------
+          else if (Array.isArray(data) || data.type === "action_log") {
+            const msg = data.message || JSON.stringify(data);
+            const timestamp = data.timestamp || "";
+            const entry = document.createElement("div");
+            entry.innerText = `[${timestamp}] ${msg}`;
+            logDiv.appendChild(entry);
+
+            // Scroll automático
+            logDiv.scrollTop = logDiv.scrollHeight;
+
+            // Console também
+            console.log(`[${timestamp}] ${msg}`);
+          }
+
+        } catch (err) {
+          console.warn("Erro parseando JSON:", err);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
